@@ -1,0 +1,910 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Interaktives Lernmodul – Hitlerjugend (9. Klasse)</title>
+  <style>
+    :root{
+      --bg:#0f172a; --card:#111c36; --card2:#0b1226; --text:#e5e7eb; --muted:#a7b0c0;
+      --accent:#60a5fa; --ok:#22c55e; --bad:#ef4444; --warn:#f59e0b; --line:#2a3a63;
+      --btn:#1f2a4a; --btn2:#1a2440; --shadow: 0 10px 25px rgba(0,0,0,.35);
+      --radius:16px;
+      --font: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family:var(--font); color:var(--text); background:linear-gradient(180deg,#0b1020,#0f172a 30%,#0b1020);
+      min-height:100vh;
+    }
+    header{
+      position:sticky; top:0; z-index:50;
+      background:rgba(15,23,42,.9); backdrop-filter: blur(10px);
+      border-bottom:1px solid rgba(96,165,250,.25);
+    }
+    .wrap{max-width:1100px; margin:0 auto; padding:18px 16px;}
+    .top{
+      display:flex; gap:14px; align-items:center; justify-content:space-between; flex-wrap:wrap;
+    }
+    h1{margin:0; font-size:20px; letter-spacing:.2px}
+    .tabs{
+      display:flex; gap:10px; flex-wrap:wrap;
+    }
+    .tab{
+      border:1px solid rgba(96,165,250,.25);
+      background:linear-gradient(180deg,rgba(31,42,74,.9),rgba(26,36,64,.9));
+      color:var(--text);
+      padding:10px 12px; border-radius:999px; cursor:pointer;
+      display:flex; gap:8px; align-items:center;
+      transition:transform .08s ease, border-color .2s ease;
+      user-select:none;
+    }
+    .tab:active{transform:translateY(1px)}
+    .tab[aria-selected="true"]{
+      border-color:rgba(96,165,250,.9);
+      box-shadow:0 0 0 3px rgba(96,165,250,.12) inset;
+    }
+    main .wrap{padding-top:22px}
+    .grid{display:grid; grid-template-columns:1.2fr .8fr; gap:16px}
+    @media (max-width:980px){ .grid{grid-template-columns:1fr} }
+    .card{
+      background:linear-gradient(180deg,rgba(17,28,54,.98),rgba(11,18,38,.98));
+      border:1px solid rgba(96,165,250,.18);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:16px;
+    }
+    .card h2{margin:0 0 8px; font-size:18px}
+    .card h3{margin:14px 0 8px; font-size:16px}
+    .hint{color:var(--muted); font-size:13px; line-height:1.45}
+    .hr{height:1px; background:rgba(96,165,250,.18); margin:14px 0}
+    p{line-height:1.55; color:var(--text); margin:10px 0}
+    .muted{color:var(--muted)}
+    .pill{
+      display:inline-block; font-size:12px; padding:4px 10px; border-radius:999px;
+      border:1px solid rgba(96,165,250,.28); color:var(--muted);
+      background:rgba(96,165,250,.08);
+      margin-left:8px;
+    }
+    .btn{
+      background:linear-gradient(180deg,rgba(31,42,74,1),rgba(26,36,64,1));
+      color:var(--text);
+      border:1px solid rgba(96,165,250,.25);
+      border-radius:12px;
+      padding:10px 12px;
+      cursor:pointer;
+      transition:transform .08s ease, border-color .2s ease, box-shadow .2s ease;
+      user-select:none;
+    }
+    .btn:active{transform:translateY(1px)}
+    .btn:hover{border-color:rgba(96,165,250,.55)}
+    .btn.secondary{background:rgba(31,42,74,.55)}
+    .btn.danger{border-color:rgba(239,68,68,.35)}
+    .btn.small{padding:8px 10px; border-radius:10px; font-size:13px}
+    .row{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
+    .right{margin-left:auto}
+    input[type="text"], textarea, select{
+      width:100%;
+      background:rgba(7,12,26,.7);
+      color:var(--text);
+      border:1px solid rgba(96,165,250,.25);
+      border-radius:12px;
+      padding:10px 12px;
+      outline:none;
+    }
+    textarea{min-height:90px; resize:vertical}
+    input:focus, textarea:focus, select:focus{
+      border-color:rgba(96,165,250,.8);
+      box-shadow:0 0 0 3px rgba(96,165,250,.12);
+    }
+    .q{
+      border:1px solid rgba(96,165,250,.18);
+      background:rgba(11,18,38,.55);
+      border-radius:14px;
+      padding:12px;
+      margin:10px 0;
+    }
+    .q .title{font-weight:600; margin-bottom:10px}
+    .choices{display:grid; gap:8px}
+    .choice{
+      display:flex; gap:10px; align-items:flex-start;
+      padding:8px 10px;
+      border-radius:12px;
+      border:1px solid rgba(96,165,250,.15);
+      background:rgba(7,12,26,.35);
+      cursor:pointer;
+      transition:border-color .2s ease, background .2s ease;
+    }
+    .choice:hover{border-color:rgba(96,165,250,.45); background:rgba(7,12,26,.5)}
+    .choice input{margin-top:3px}
+    .feedback{
+      margin-top:10px; font-size:13px; color:var(--muted);
+      display:flex; gap:10px; align-items:center; flex-wrap:wrap;
+    }
+    .badge{
+      font-size:12px; padding:4px 8px; border-radius:999px;
+      border:1px solid rgba(167,176,192,.25); color:var(--muted);
+      background:rgba(167,176,192,.08);
+    }
+    .badge.ok{border-color:rgba(34,197,94,.45); color:#bff2cf; background:rgba(34,197,94,.12)}
+    .badge.bad{border-color:rgba(239,68,68,.45); color:#ffd0d0; background:rgba(239,68,68,.12)}
+    .twoCol{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+    @media (max-width:820px){ .twoCol{grid-template-columns:1fr} }
+
+    /* Timeline */
+    .timelineBuilder{
+      display:grid; grid-template-columns:1fr; gap:12px;
+    }
+    .timelineList{
+      display:grid; gap:10px;
+    }
+    .tItem{
+      border:1px solid rgba(96,165,250,.18);
+      border-radius:14px;
+      padding:12px;
+      background:rgba(7,12,26,.35);
+      position:relative;
+    }
+    .tItem::before{
+      content:"";
+      position:absolute; left:-8px; top:18px;
+      width:10px; height:10px; border-radius:50%;
+      background:rgba(96,165,250,.9);
+      box-shadow:0 0 0 4px rgba(96,165,250,.12);
+    }
+    .tYear{font-weight:700; margin-bottom:8px}
+    .line{
+      height:100%;
+      width:2px;
+      background:rgba(96,165,250,.18);
+      position:absolute;
+      left:-4px; top:0; bottom:0;
+    }
+    .timelineStage{
+      position:relative;
+      padding-left:18px;
+    }
+
+    /* Match */
+    .matchGrid{
+      display:grid; grid-template-columns:1fr 1fr; gap:12px;
+    }
+    @media (max-width:900px){ .matchGrid{grid-template-columns:1fr} }
+    .list{
+      border:1px solid rgba(96,165,250,.18);
+      border-radius:14px;
+      padding:12px;
+      background:rgba(7,12,26,.35);
+      min-height:120px;
+    }
+    .item{
+      border:1px solid rgba(96,165,250,.18);
+      border-radius:12px;
+      padding:10px 10px;
+      background:rgba(11,18,38,.55);
+      margin:8px 0;
+      cursor:pointer;
+      user-select:none;
+      display:flex; justify-content:space-between; gap:10px; align-items:center;
+    }
+    .item.selected{
+      border-color:rgba(96,165,250,.85);
+      box-shadow:0 0 0 3px rgba(96,165,250,.12) inset;
+    }
+    .item.paired{
+      border-color:rgba(167,176,192,.35);
+      opacity:.85;
+    }
+    .pairTag{font-size:12px; color:var(--muted)}
+    .pairs{
+      display:grid; gap:8px;
+    }
+    .pairRow{
+      border:1px dashed rgba(96,165,250,.28);
+      border-radius:12px;
+      padding:10px;
+      background:rgba(7,12,26,.25);
+      color:var(--muted);
+      font-size:13px;
+      display:flex; gap:10px; justify-content:space-between; align-items:flex-start; flex-wrap:wrap;
+    }
+
+    /* Page transitions */
+    section[hidden]{display:none}
+    .footerNote{
+      margin-top:14px; color:var(--muted); font-size:12px; line-height:1.45
+    }
+
+    /* Print */
+    @media print{
+      header{position:static}
+      .tab, .btn, .feedback, .footerNote{display:none !important}
+      body{background:#fff; color:#000}
+      .card{box-shadow:none; border:1px solid #bbb; background:#fff}
+      input, textarea, select{border:1px solid #999; color:#000; background:#fff}
+      .choice{border:1px solid #aaa; background:#fff}
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="wrap top">
+    <h1>Interaktives Lernmodul: Hitlerjugend <span class="pill">9. Klasse</span></h1>
+    <nav class="tabs" role="tablist" aria-label="Seiten">
+      <button class="tab" role="tab" id="tab-1" aria-controls="page-1" aria-selected="true" data-page="1">Seite 1: Texte & Quiz</button>
+      <button class="tab" role="tab" id="tab-2" aria-controls="page-2" aria-selected="false" data-page="2">Seite 2: Zeitstrahl</button>
+      <button class="tab" role="tab" id="tab-3" aria-controls="page-3" aria-selected="false" data-page="3">Seite 3: Tagebücher</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+
+    <!-- PAGE 1 -->
+    <section id="page-1" role="tabpanel" aria-labelledby="tab-1">
+      <div class="grid">
+        <div class="card">
+          <h2>Vier Texte zum Thema</h2>
+          <p class="hint">Lies die Texte sorgfältig. Danach findest du interaktive Quizfragen sowie fünf offene Fragen zum manuellen Beantworten.</p>
+          <div class="hr"></div>
+
+          <h3>Text 1: Ziel und Grundidee</h3>
+          <p>
+            Die Hitlerjugend (HJ) war die Jugendorganisation der NSDAP. Sie sollte Kinder und Jugendliche früh an die Ziele
+            und die Weltanschauung des Nationalsozialismus binden. Dabei ging es nicht nur um Freizeitangebote, sondern
+            vor allem um Erziehung im Sinne des Regimes: Gehorsam, Gemeinschaftsgefühl und die Bereitschaft, sich dem Staat
+            unterzuordnen. In vielen Aktivitäten wurden nationale Symbole, Rituale und gemeinsame Auftritte genutzt, um
+            Zugehörigkeit zu erzeugen und Kritik zu verdrängen.
+          </p>
+
+          <h3>Text 2: Alltag, Aktivitäten und Erziehung</h3>
+          <p>
+            Der Alltag in der Hitlerjugend war geprägt von Gruppenstunden, Märschen, sportlichen Übungen und Lagern.
+            Neben körperlichem Training spielten Lieder, Fahnenappelle und gemeinschaftliche Aufgaben eine große Rolle.
+            Die Teilnehmenden sollten lernen, sich als Teil einer „Volksgemeinschaft“ zu sehen und persönliche Wünsche
+            zurückzustellen. Gleichzeitig wurden politische Inhalte vermittelt, oft in vereinfachter Form, die Feindbilder
+            verstärkte und das Regime als selbstverständlich darstellte. Viele Jugendliche erlebten das als Abenteuer und
+            Gemeinschaft – dabei blieb der propagandistische Zweck zentral.
+          </p>
+
+          <h3>Text 3: Druck, Anpassung und Folgen</h3>
+          <p>
+            Für viele Familien entstand ein zunehmender Druck, ihre Kinder teilnehmen zu lassen. Wer nicht mitmachte,
+            konnte als Außenseiter gelten oder Nachteile in Schule und Umfeld erleben. Freundschaften, Gruppenregeln
+            und Erwartungen förderten Anpassung. Für Jugendliche bedeutete das oft Konflikte: zwischen persönlichen
+            Überzeugungen, familiären Werten und dem Wunsch nach Zugehörigkeit. Die enge Verknüpfung von Jugendorganisation,
+            Schule und öffentlichem Leben machte es schwer, sich zu entziehen.
+          </p>
+
+          <h3>Text 4: Einordnung – Propaganda und Verantwortung</h3>
+          <p>
+            Die Hitlerjugend war ein wichtiges Instrument zur Verbreitung nationalsozialistischer Propaganda.
+            Sie formte Einstellungen und Verhalten und bereitete viele Jugendliche auf Rollen im Staat und später im Krieg vor.
+            Gleichzeitig ist es wichtig, die Lebenswirklichkeit Jugendlicher zu betrachten: Viele waren minderjährig,
+            standen unter Gruppendruck und lebten in einer Diktatur. Historisches Lernen bedeutet hier, Mechanismen von
+            Propaganda, sozialem Druck und Ausgrenzung zu erkennen – und darüber nachzudenken, wie demokratische Gesellschaften
+            Jugendliche schützen und kritisches Denken fördern können.
+          </p>
+
+          <div class="footerNote">
+            Hinweis: Dieses Material dient der historischen Bildung und der Auseinandersetzung mit einer Diktatur. Es verherrlicht
+            keine Ideologie und enthält keine Handlungsanleitungen.
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Interaktives Quiz zu den Texten</h2>
+          <p class="hint">Wähle jeweils eine Antwort aus und klicke auf „Antwort prüfen“.</p>
+
+          <div id="quizText" class="q" data-type="mc">
+            <div class="title">1) Wozu diente die Hitlerjugend vor allem?</div>
+            <div class="choices">
+              <label class="choice"><input type="radio" name="q1" value="A"> <span>Als unpolitischer Sportverein ohne Bezug zur Politik</span></label>
+              <label class="choice"><input type="radio" name="q1" value="B"> <span>Als Jugendorganisation zur Bindung an die Ziele des Regimes</span></label>
+              <label class="choice"><input type="radio" name="q1" value="C"> <span>Als freiwillige Ferienbetreuung ohne Erziehungsauftrag</span></label>
+              <label class="choice"><input type="radio" name="q1" value="D"> <span>Als unabhängige Schülervertretung</span></label>
+            </div>
+            <div class="feedback" aria-live="polite">
+              <button class="btn small" data-check="q1" data-answer="B">Antwort prüfen</button>
+              <span class="badge" data-fb="q1">Noch nicht geprüft</span>
+            </div>
+          </div>
+
+          <div class="q" data-type="mc">
+            <div class="title">2) Welche Elemente gehörten laut Texten typischerweise zum HJ-Alltag?</div>
+            <div class="choices">
+              <label class="choice"><input type="radio" name="q2" value="A"> <span>Nur Hausaufgabenhilfe und Nachhilfeunterricht</span></label>
+              <label class="choice"><input type="radio" name="q2" value="B"> <span>Märsche, Sport, Lager sowie Rituale und Appelle</span></label>
+              <label class="choice"><input type="radio" name="q2" value="C"> <span>Ausschließlich Musikunterricht ohne Gruppentreffen</span></label>
+              <label class="choice"><input type="radio" name="q2" value="D"> <span>Nur Wettbewerbe in Mathematik und Physik</span></label>
+            </div>
+            <div class="feedback" aria-live="polite">
+              <button class="btn small" data-check="q2" data-answer="B">Antwort prüfen</button>
+              <span class="badge" data-fb="q2">Noch nicht geprüft</span>
+            </div>
+          </div>
+
+          <div class="q" data-type="mc">
+            <div class="title">3) Was konnte passieren, wenn Jugendliche nicht teilnahmen?</div>
+            <div class="choices">
+              <label class="choice"><input type="radio" name="q3" value="A"> <span>Sie wurden automatisch Klassensprecher</span></label>
+              <label class="choice"><input type="radio" name="q3" value="B"> <span>Sie konnten als Außenseiter gelten oder Nachteile erleben</span></label>
+              <label class="choice"><input type="radio" name="q3" value="C"> <span>Sie mussten nicht mehr zur Schule gehen</span></label>
+              <label class="choice"><input type="radio" name="q3" value="D"> <span>Sie erhielten Sonderurlaub</span></label>
+            </div>
+            <div class="feedback" aria-live="polite">
+              <button class="btn small" data-check="q3" data-answer="B">Antwort prüfen</button>
+              <span class="badge" data-fb="q3">Noch nicht geprüft</span>
+            </div>
+          </div>
+
+          <div class="q" data-type="mc">
+            <div class="title">4) Welche Aussage passt zur Einordnung im Text 4?</div>
+            <div class="choices">
+              <label class="choice"><input type="radio" name="q4" value="A"> <span>Propaganda spielte keine Rolle</span></label>
+              <label class="choice"><input type="radio" name="q4" value="B"> <span>Die Organisation war getrennt von Schule und öffentlichem Leben</span></label>
+              <label class="choice"><input type="radio" name="q4" value="C"> <span>Die HJ war ein Instrument der Propaganda und prägte Einstellungen</span></label>
+              <label class="choice"><input type="radio" name="q4" value="D"> <span>Die HJ setzte auf völlige politische Neutralität</span></label>
+            </div>
+            <div class="feedback" aria-live="polite">
+              <button class="btn small" data-check="q4" data-answer="C">Antwort prüfen</button>
+              <span class="badge" data-fb="q4">Noch nicht geprüft</span>
+            </div>
+          </div>
+
+          <div class="hr"></div>
+
+          <h2>Fünf Fragen zum Text – manuell beantworten</h2>
+          <p class="hint">Schreibe deine Antworten in die Felder. Es gibt hier keine automatische Auswertung.</p>
+
+          <div class="q">
+            <div class="title">1) Beschreibe in eigenen Worten zwei Ziele, die mit der Hitlerjugend verfolgt wurden.</div>
+            <textarea placeholder="Antwort hier eingeben..."></textarea>
+          </div>
+          <div class="q">
+            <div class="title">2) Nenne drei typische Aktivitäten und erkläre, wozu sie aus Sicht des Regimes dienen konnten.</div>
+            <textarea placeholder="Antwort hier eingeben..."></textarea>
+          </div>
+          <div class="q">
+            <div class="title">3) Erkläre, wie Gruppendruck und Ausgrenzung das Verhalten von Jugendlichen beeinflussen können.</div>
+            <textarea placeholder="Antwort hier eingeben..."></textarea>
+          </div>
+          <div class="q">
+            <div class="title">4) Welche Rolle spielte Propaganda im Alltag Jugendlicher? Nenne zwei Beispiele aus den Texten.</div>
+            <textarea placeholder="Antwort hier eingeben..."></textarea>
+          </div>
+          <div class="q">
+            <div class="title">5) Was bedeutet für dich „kritisches Denken“ im Umgang mit politischen Botschaften?</div>
+            <textarea placeholder="Antwort hier eingeben..."></textarea>
+          </div>
+
+          <div class="row">
+            <button class="btn danger" id="resetPage1">Alle Eingaben auf Seite 1 zurücksetzen</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 2 -->
+    <section id="page-2" role="tabpanel" aria-labelledby="tab-2" hidden>
+      <div class="grid">
+        <div class="card">
+          <h2>Text: Zeitliche Einordnung (mit Jahreszahlen)</h2>
+          <p class="hint">Lies den Text. Danach trägst du Jahreszahlen und Ereignisse in den interaktiven Zeitstrahl ein.</p>
+          <div class="hr"></div>
+
+          <p>
+            Die Hitlerjugend entstand in der Anfangszeit der NSDAP als Teil der Parteijugendarbeit. Nach der Machtübernahme
+            1933 wurde der Staat schrittweise zur Diktatur umgebaut, und Jugendorganisationen wurden zunehmend gleichgeschaltet.
+            In den Jahren danach wurde die Hitlerjugend immer stärker ausgebaut und erhielt mehr Einfluss auf Freizeit, Schule
+            und Erziehung. Mitte der 1930er-Jahre nahm der Druck auf Familien und Jugendliche zu, sodass die Teilnahme
+            immer häufiger als selbstverständlich galt. Spätestens gegen Ende der 1930er-Jahre war die Organisation für viele
+            Jugendliche ein fester Bestandteil des Alltags. Mit Beginn des Zweiten Weltkriegs 1939 veränderten sich Aufgaben
+            und Erwartungen: Jugendliche wurden vermehrt für Dienste im Sinne des Krieges eingesetzt, etwa durch Hilfsdienste
+            und organisatorische Aufgaben. In den letzten Kriegsjahren, besonders ab 1943/1944, wurden Jugendliche in einer
+            zunehmend angespannten Lage stärker belastet und teilweise in gefährliche Situationen gebracht. Mit dem Ende
+            des Krieges 1945 zerfiel die Organisation.
+          </p>
+
+          <div class="footerNote">
+            Arbeite mit genauen Jahreszahlen. Du kannst zusätzliche Ereignisse ergänzen, wenn du sie sicher weißt.
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Interaktiver Zeitstrahl</h2>
+          <p class="hint">Trage mindestens 6 Einträge ein (Jahr + kurze Information). Du kannst mehr hinzufügen.</p>
+
+          <div class="timelineBuilder">
+            <div class="twoCol">
+              <div>
+                <label class="muted" for="yearInput">Jahr</label>
+                <input id="yearInput" type="text" inputmode="numeric" placeholder="z. B. 1933" />
+              </div>
+              <div>
+                <label class="muted" for="infoInput">Information</label>
+                <input id="infoInput" type="text" placeholder="Ereignis/Entwicklung kurz beschreiben" />
+              </div>
+            </div>
+            <div class="row">
+              <button class="btn" id="addTimeline">Zum Zeitstrahl hinzufügen</button>
+              <button class="btn secondary" id="sortTimeline">Nach Jahr sortieren</button>
+              <button class="btn danger right" id="resetTimeline">Zeitstrahl zurücksetzen</button>
+            </div>
+
+            <div class="hr"></div>
+
+            <div class="timelineStage">
+              <div class="line" aria-hidden="true"></div>
+              <div class="timelineList" id="timelineList" aria-live="polite"></div>
+            </div>
+
+            <div class="footerNote">
+              Tipp: Einträge können gelöscht werden. Klicke dazu beim Eintrag auf „Entfernen“.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 3 -->
+    <section id="page-3" role="tabpanel" aria-labelledby="tab-3" hidden>
+      <div class="grid">
+        <div class="card">
+          <h2>Zwei fiktive Tagebucheinträge</h2>
+          <p class="hint">Lies beide Einträge. Beantworte danach die Aufgaben interaktiv.</p>
+          <div class="hr"></div>
+
+          <h3>Tagebuch A (Mitglied der Hitlerjugend)</h3>
+          <p>
+            <span class="muted">Eintrag, Frühjahr 1938:</span><br>
+            Heute war wieder Gruppenabend. Wir mussten pünktlich antreten, und der Bannführer hat streng geschaut, ob alle
+            ordentlich gekleidet sind. Danach gab es Übungen und wir haben eine Strecke marschiert. Manche fanden es anstrengend,
+            aber ich mag, dass wir zusammenhalten und niemand allein ist. Später mussten wir einen kurzen Vortrag anhören, in dem
+            erklärt wurde, warum man immer zuerst an die Gemeinschaft denken soll. Ich habe gemerkt, dass ich oft nicht widersprechen
+            will, wenn alle anderen nicken. Am Ende sangen wir noch und bekamen neue Aufgaben für nächste Woche. Zu Hause hat Mutter
+            kaum etwas gesagt, aber ich glaube, sie ist nicht begeistert. Ich selbst bin unsicher: Einerseits fühle ich mich anerkannt,
+            andererseits habe ich das Gefühl, dass es nur eine richtige Meinung geben darf.
+          </p>
+
+          <h3>Tagebuch B (Nichtmitglied der Hitlerjugend)</h3>
+          <p>
+            <span class="muted">Eintrag, Herbst 1939:</span><br>
+            In der Schule reden viele nur noch über die Treffen und wer welche Abzeichen hat. Ich gehe nicht hin. Vater sagt,
+            ich soll vorsichtig sein und mich nicht auffällig machen. Das ist schwer, weil einige aus der Klasse mich
+            komisch anschauen. Heute hat mich jemand gefragt, ob ich mich „drücke“. Ich habe nichts geantwortet.
+            Nachmittags musste ich meinem kleinen Bruder bei Aufgaben helfen, und wir sind schnell nach Hause, weil
+            draußen Gruppen unterwegs waren. Manchmal wünsche ich mir, einfach dazuzugehören, damit ich Ruhe habe.
+            Gleichzeitig habe ich Angst, Dinge zu sagen, die ich gar nicht denke. Ich frage mich, ob man in so einer Zeit
+            überhaupt frei entscheiden kann.
+          </p>
+
+          <div class="footerNote">
+            Diese Tagebücher sind fiktiv. Sie sollen helfen, Perspektiven und Gefühle in einer Diktatur zu verstehen.
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Aufgaben zu den Tagebüchern</h2>
+
+          <h3>1) Fragen (interaktiv – Eingabe)</h3>
+          <p class="hint">Gib deine Antworten ein. Es gibt keine automatische Auswertung.</p>
+
+          <div class="q">
+            <div class="title">a) Welche Gefühle oder Konflikte zeigt Tagebuch A?</div>
+            <textarea placeholder="Antwort hier eingeben..."></textarea>
+          </div>
+          <div class="q">
+            <div class="title">b) Welche Formen von Druck oder Ausgrenzung werden in Tagebuch B sichtbar?</div>
+            <textarea placeholder="Antwort hier eingeben..."></textarea>
+          </div>
+          <div class="q">
+            <div class="title">c) Vergleiche: Warum könnte es in beiden Situationen schwer sein, „frei zu entscheiden“?</div>
+            <textarea placeholder="Antwort hier eingeben..."></textarea>
+          </div>
+
+          <div class="hr"></div>
+
+          <h3>2) Richtig/Falsch ankreuzen</h3>
+          <p class="hint">Kreuze an und klicke „Prüfen“.</p>
+
+          <div class="q">
+            <div class="title">Aussage 1) In Tagebuch A wird beschrieben, dass es im Gruppentreffen Erwartungen an Ordnung und Auftreten gibt.</div>
+            <div class="row">
+              <label class="choice" style="flex:1"><input type="radio" name="tf1" value="R"> <span>Richtig</span></label>
+              <label class="choice" style="flex:1"><input type="radio" name="tf1" value="F"> <span>Falsch</span></label>
+            </div>
+            <div class="feedback" aria-live="polite">
+              <button class="btn small" data-check="tf1" data-answer="R">Prüfen</button>
+              <span class="badge" data-fb="tf1">Noch nicht geprüft</span>
+            </div>
+          </div>
+
+          <div class="q">
+            <div class="title">Aussage 2) Tagebuch B zeigt, dass Nichtteilnahme keine Auswirkungen im Schulalltag hat.</div>
+            <div class="row">
+              <label class="choice" style="flex:1"><input type="radio" name="tf2" value="R"> <span>Richtig</span></label>
+              <label class="choice" style="flex:1"><input type="radio" name="tf2" value="F"> <span>Falsch</span></label>
+            </div>
+            <div class="feedback" aria-live="polite">
+              <button class="btn small" data-check="tf2" data-answer="F">Prüfen</button>
+              <span class="badge" data-fb="tf2">Noch nicht geprüft</span>
+            </div>
+          </div>
+
+          <div class="q">
+            <div class="title">Aussage 3) In Tagebuch A kommt Unsicherheit darüber vor, ob man widersprechen kann.</div>
+            <div class="row">
+              <label class="choice" style="flex:1"><input type="radio" name="tf3" value="R"> <span>Richtig</span></label>
+              <label class="choice" style="flex:1"><input type="radio" name="tf3" value="F"> <span>Falsch</span></label>
+            </div>
+            <div class="feedback" aria-live="polite">
+              <button class="btn small" data-check="tf3" data-answer="R">Prüfen</button>
+              <span class="badge" data-fb="tf3">Noch nicht geprüft</span>
+            </div>
+          </div>
+
+          <div class="q">
+            <div class="title">Aussage 4) Tagebuch B enthält die Sorge, Dinge zu sagen, die man nicht wirklich denkt.</div>
+            <div class="row">
+              <label class="choice" style="flex:1"><input type="radio" name="tf4" value="R"> <span>Richtig</span></label>
+              <label class="choice" style="flex:1"><input type="radio" name="tf4" value="F"> <span>Falsch</span></label>
+            </div>
+            <div class="feedback" aria-live="polite">
+              <button class="btn small" data-check="tf4" data-answer="R">Prüfen</button>
+              <span class="badge" data-fb="tf4">Noch nicht geprüft</span>
+            </div>
+          </div>
+
+          <div class="q">
+            <div class="title">Aussage 5) Beide Tagebücher zeigen nur positive Erfahrungen ohne Zweifel.</div>
+            <div class="row">
+              <label class="choice" style="flex:1"><input type="radio" name="tf5" value="R"> <span>Richtig</span></label>
+              <label class="choice" style="flex:1"><input type="radio" name="tf5" value="F"> <span>Falsch</span></label>
+            </div>
+            <div class="feedback" aria-live="polite">
+              <button class="btn small" data-check="tf5" data-answer="F">Prüfen</button>
+              <span class="badge" data-fb="tf5">Noch nicht geprüft</span>
+            </div>
+          </div>
+
+          <div class="hr"></div>
+
+          <h3>3) Satzanfänge mit Satzendungen verbinden (5 Stück)</h3>
+          <p class="hint">Klicke zuerst einen Satzanfang links, dann eine passende Satzendung rechts. Paare werden unten angezeigt.</p>
+
+          <div class="matchGrid">
+            <div class="list" id="starts">
+              <div class="muted" style="font-weight:700;margin-bottom:6px">Satzanfänge</div>
+              <div class="item" data-id="s1">Im Tagebuch A wird deutlich, dass</div>
+              <div class="item" data-id="s2">Der Erzähler von Tagebuch B erlebt, dass</div>
+              <div class="item" data-id="s3">Gruppendruck kann dazu führen, dass</div>
+              <div class="item" data-id="s4">Rituale und gemeinsame Auftritte können</div>
+              <div class="item" data-id="s5">In einer Diktatur kann es passieren, dass</div>
+            </div>
+
+            <div class="list" id="ends">
+              <div class="muted" style="font-weight:700;margin-bottom:6px">Satzendungen</div>
+              <div class="item" data-id="e1">man sich anerkannt fühlt und trotzdem Zweifel hat.</div>
+              <div class="item" data-id="e2">Nichtteilnahme auffallen kann und Blicke oder Kommentare folgen.</div>
+              <div class="item" data-id="e3">Menschen ihre eigene Meinung zurückhalten, um dazuzugehören.</div>
+              <div class="item" data-id="e4">Zugehörigkeit erzeugen und Kritik schwieriger machen.</div>
+              <div class="item" data-id="e5">Entscheidungen nicht wirklich frei sind, weil Angst und Kontrolle mitwirken.</div>
+            </div>
+          </div>
+
+          <div class="row" style="margin-top:12px">
+            <button class="btn small" id="clearPairs">Zuordnungen löschen</button>
+            <button class="btn small secondary" id="lockPairs">Zuordnungen fixieren</button>
+            <span class="badge" id="pairCount">0 / 5 verbunden</span>
+          </div>
+
+          <div class="hr"></div>
+
+          <h3>Deine Zuordnungen</h3>
+          <div class="pairs" id="pairsOut" aria-live="polite"></div>
+
+          <div class="row" style="margin-top:14px">
+            <button class="btn danger" id="resetPage3">Alle Eingaben auf Seite 3 zurücksetzen</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<script>
+  // ---------- Tabs ----------
+  const tabs = [...document.querySelectorAll(".tab")];
+  const pages = {
+    1: document.getElementById("page-1"),
+    2: document.getElementById("page-2"),
+    3: document.getElementById("page-3"),
+  };
+
+  function showPage(n){
+    tabs.forEach(t => t.setAttribute("aria-selected", String(t.dataset.page === String(n))));
+    Object.entries(pages).forEach(([k,sec]) => {
+      sec.hidden = (k !== String(n));
+    });
+    // Focus first heading for accessibility
+    const h2 = pages[n].querySelector("h2");
+    if(h2) h2.setAttribute("tabindex","-1"), h2.focus({preventScroll:true}), h2.removeAttribute("tabindex");
+    window.scrollTo({top:0, behavior:"smooth"});
+  }
+
+  tabs.forEach(t => t.addEventListener("click", () => showPage(t.dataset.page)));
+
+  // ---------- Quiz Checking (MC + True/False) ----------
+  function getSelectedValue(groupName){
+    const sel = document.querySelector(`input[name="${groupName}"]:checked`);
+    return sel ? sel.value : null;
+  }
+
+  function setFeedback(groupName, ok){
+    const fb = document.querySelector(`[data-fb="${groupName}"]`);
+    if(!fb) return;
+    fb.classList.remove("ok","bad");
+    if(ok === null){
+      fb.textContent = "Bitte auswählen";
+      fb.classList.add("bad");
+      return;
+    }
+    if(ok){
+      fb.textContent = "Richtig";
+      fb.classList.add("ok");
+    }else{
+      fb.textContent = "Falsch";
+      fb.classList.add("bad");
+    }
+  }
+
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-check]");
+    if(!btn) return;
+    const group = btn.dataset.check;
+    const answer = btn.dataset.answer;
+    const val = getSelectedValue(group);
+    if(val === null){ setFeedback(group, null); return; }
+    setFeedback(group, val === answer);
+  });
+
+  // ---------- Reset Page 1 ----------
+  document.getElementById("resetPage1").addEventListener("click", () => {
+    // radios
+    ["q1","q2","q3","q4"].forEach(g => {
+      document.querySelectorAll(`input[name="${g}"]`).forEach(i => i.checked = false);
+      const fb = document.querySelector(`[data-fb="${g}"]`);
+      if(fb){ fb.classList.remove("ok","bad"); fb.textContent = "Noch nicht geprüft"; }
+    });
+    // textareas
+    pages[1].querySelectorAll("textarea").forEach(t => t.value = "");
+    window.scrollTo({top:0, behavior:"smooth"});
+  });
+
+  // ---------- Timeline ----------
+  const yearInput = document.getElementById("yearInput");
+  const infoInput = document.getElementById("infoInput");
+  const addTimelineBtn = document.getElementById("addTimeline");
+  const sortTimelineBtn = document.getElementById("sortTimeline");
+  const resetTimelineBtn = document.getElementById("resetTimeline");
+  const timelineList = document.getElementById("timelineList");
+
+  let timelineData = []; // {yearRaw, yearNum, info}
+
+  function renderTimeline(){
+    timelineList.innerHTML = "";
+    timelineData.forEach((it, idx) => {
+      const div = document.createElement("div");
+      div.className = "tItem";
+      div.innerHTML = `
+        <div class="tYear">${escapeHtml(it.yearRaw)}</div>
+        <div class="muted" style="line-height:1.45">${escapeHtml(it.info)}</div>
+        <div class="row" style="margin-top:10px">
+          <button class="btn small danger" data-remove="${idx}">Entfernen</button>
+        </div>
+      `;
+      timelineList.appendChild(div);
+    });
+    if(timelineData.length === 0){
+      const empty = document.createElement("div");
+      empty.className = "muted";
+      empty.textContent = "Noch keine Einträge. Füge oben Jahr + Information hinzu.";
+      timelineList.appendChild(empty);
+    }
+  }
+
+  function escapeHtml(str){
+    return String(str).replace(/[&<>"']/g, m => ({
+      "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+    }[m]));
+  }
+
+  addTimelineBtn.addEventListener("click", () => {
+    const y = yearInput.value.trim();
+    const info = infoInput.value.trim();
+    if(!y || !info) return;
+    const yn = parseInt(y.replace(/[^\d\-]/g,""),10);
+    timelineData.push({yearRaw:y, yearNum:isNaN(yn)? null : yn, info});
+    yearInput.value = ""; infoInput.value = "";
+    renderTimeline();
+  });
+
+  sortTimelineBtn.addEventListener("click", () => {
+    timelineData.sort((a,b) => {
+      const an = (a.yearNum === null ? Number.POSITIVE_INFINITY : a.yearNum);
+      const bn = (b.yearNum === null ? Number.POSITIVE_INFINITY : b.yearNum);
+      if(an !== bn) return an - bn;
+      return String(a.yearRaw).localeCompare(String(b.yearRaw));
+    });
+    renderTimeline();
+  });
+
+  resetTimelineBtn.addEventListener("click", () => {
+    timelineData = [];
+    yearInput.value = ""; infoInput.value = "";
+    renderTimeline();
+  });
+
+  timelineList.addEventListener("click", (e) => {
+    const rm = e.target.closest("button[data-remove]");
+    if(!rm) return;
+    const idx = parseInt(rm.dataset.remove, 10);
+    timelineData.splice(idx,1);
+    renderTimeline();
+  });
+
+  renderTimeline();
+
+  // ---------- Matching (5 pairs) ----------
+  const starts = document.getElementById("starts");
+  const ends = document.getElementById("ends");
+  const pairsOut = document.getElementById("pairsOut");
+  const pairCount = document.getElementById("pairCount");
+  const clearPairsBtn = document.getElementById("clearPairs");
+  const lockPairsBtn = document.getElementById("lockPairs");
+
+  let selectedStart = null;
+  let selectedEnd = null;
+  let pairs = []; // {sId, sText, eId, eText}
+  let locked = false;
+
+  function updatePairUI(){
+    // mark paired items
+    document.querySelectorAll("#starts .item, #ends .item").forEach(el => {
+      el.classList.remove("paired","selected");
+      const isPaired = pairs.some(p => p.sId === el.dataset.id || p.eId === el.dataset.id);
+      if(isPaired) el.classList.add("paired");
+    });
+
+    if(selectedStart) selectedStart.classList.add("selected");
+    if(selectedEnd) selectedEnd.classList.add("selected");
+
+    // output pairs
+    pairsOut.innerHTML = "";
+    if(pairs.length === 0){
+      const empty = document.createElement("div");
+      empty.className = "muted";
+      empty.textContent = "Noch keine Zuordnungen.";
+      pairsOut.appendChild(empty);
+    }else{
+      pairs.forEach((p, idx) => {
+        const row = document.createElement("div");
+        row.className = "pairRow";
+        row.innerHTML = `
+          <div><strong>${escapeHtml(p.sText)}</strong> <span class="muted">→</span> ${escapeHtml(p.eText)}</div>
+          <button class="btn small danger" data-unpair="${idx}" ${locked ? "disabled" : ""}>Entfernen</button>
+        `;
+        pairsOut.appendChild(row);
+      });
+    }
+    pairCount.textContent = `${pairs.length} / 5 verbunden`;
+  }
+
+  function canPair(sId, eId){
+    const sUsed = pairs.some(p => p.sId === sId);
+    const eUsed = pairs.some(p => p.eId === eId);
+    return !sUsed && !eUsed;
+  }
+
+  function tryMakePair(){
+    if(!selectedStart || !selectedEnd) return;
+    const sId = selectedStart.dataset.id;
+    const eId = selectedEnd.dataset.id;
+    if(!canPair(sId, eId)){
+      selectedStart = null; selectedEnd = null;
+      updatePairUI();
+      return;
+    }
+    pairs.push({
+      sId, sText: selectedStart.textContent.trim(),
+      eId, eText: selectedEnd.textContent.trim()
+    });
+    selectedStart = null; selectedEnd = null;
+    updatePairUI();
+  }
+
+  function clickItem(container, isStart){
+    container.addEventListener("click", (e) => {
+      const item = e.target.closest(".item");
+      if(!item || locked) return;
+
+      // ignore already paired items
+      const isPaired = pairs.some(p => p.sId === item.dataset.id || p.eId === item.dataset.id);
+      if(isPaired) return;
+
+      if(isStart){
+        selectedStart = (selectedStart === item) ? null : item;
+      }else{
+        selectedEnd = (selectedEnd === item) ? null : item;
+      }
+      updatePairUI();
+      tryMakePair();
+    });
+  }
+
+  clickItem(starts, true);
+  clickItem(ends, false);
+
+  pairsOut.addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-unpair]");
+    if(!btn || locked) return;
+    const idx = parseInt(btn.dataset.unpair,10);
+    pairs.splice(idx,1);
+    updatePairUI();
+  });
+
+  clearPairsBtn.addEventListener("click", () => {
+    if(locked) return;
+    pairs = [];
+    selectedStart = null; selectedEnd = null;
+    updatePairUI();
+  });
+
+  lockPairsBtn.addEventListener("click", () => {
+    locked = !locked;
+    lockPairsBtn.textContent = locked ? "Zuordnungen entsperren" : "Zuordnungen fixieren";
+    updatePairUI();
+  });
+
+  updatePairUI();
+
+  // ---------- Reset Page 3 ----------
+  document.getElementById("resetPage3").addEventListener("click", () => {
+    // textareas on page 3
+    pages[3].querySelectorAll("textarea").forEach(t => t.value = "");
+    // true/false radios
+    ["tf1","tf2","tf3","tf4","tf5"].forEach(g => {
+      document.querySelectorAll(`input[name="${g}"]`).forEach(i => i.checked = false);
+      const fb = document.querySelector(`[data-fb="${g}"]`);
+      if(fb){ fb.classList.remove("ok","bad"); fb.textContent = "Noch nicht geprüft"; }
+    });
+    // matching
+    locked = false;
+    lockPairsBtn.textContent = "Zuordnungen fixieren";
+    pairs = [];
+    selectedStart = null; selectedEnd = null;
+    updatePairUI();
+    window.scrollTo({top:0, behavior:"smooth"});
+  });
+
+  // Keyboard navigation for tabs
+  document.addEventListener("keydown", (e) => {
+    if(!["ArrowLeft","ArrowRight","Home","End"].includes(e.key)) return;
+    const active = document.activeElement.closest?.(".tab");
+    if(!active) return;
+    e.preventDefault();
+    const idx = tabs.indexOf(active);
+    let next = idx;
+    if(e.key === "ArrowLeft") next = (idx - 1 + tabs.length) % tabs.length;
+    if(e.key === "ArrowRight") next = (idx + 1) % tabs.length;
+    if(e.key === "Home") next = 0;
+    if(e.key === "End") next = tabs.length - 1;
+    tabs[next].focus();
+    showPage(tabs[next].dataset.page);
+  });
+</script>
+</body>
+</html>
